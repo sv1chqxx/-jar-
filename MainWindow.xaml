@@ -1,0 +1,270 @@
+<Window x:Class="UntilitsLauncher.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Untilits Launcher" Width="1060" Height="680" MinWidth="1060" MinHeight="680"
+        WindowStartupLocation="CenterScreen" WindowStyle="None" AllowsTransparency="True"
+        Background="Transparent" ResizeMode="CanMinimize" FontFamily="Segoe UI"
+        Foreground="{StaticResource Text}">
+  <Border Background="{StaticResource Bg}" CornerRadius="14" BorderBrush="{StaticResource Line}" BorderThickness="1">
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="40"/>
+        <RowDefinition Height="*"/>
+      </Grid.RowDefinitions>
+      <Grid Grid.Row="0" Background="Transparent" MouseLeftButtonDown="TitleBar_Down">
+        <TextBlock Text="UNTILITS LAUNCHER" Margin="18,0,0,0" VerticalAlignment="Center" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Muted}"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,8,0">
+          <Button Style="{StaticResource WinBtn}" Content="—" Click="Min_Click"/>
+          <Button Style="{StaticResource WinBtn}" Content="✕" Click="Close_Click"/>
+        </StackPanel>
+      </Grid>
+      <Grid Grid.Row="1">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="230"/>
+          <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Border Grid.Column="0" Background="{StaticResource Panel}" CornerRadius="0,0,0,14" Padding="16,10,16,16">
+          <DockPanel>
+            <Border DockPanel.Dock="Bottom" Background="{StaticResource Card}" CornerRadius="10" Padding="12">
+              <StackPanel>
+                <TextBlock x:Name="SideNick" Text="Player" FontWeight="Bold" FontSize="14"/>
+                <TextBlock x:Name="SideVer" Text="Fabric 1.21.11" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,2,0,0"/>
+              </StackPanel>
+            </Border>
+            <StackPanel>
+              <TextBlock Text="UNTILITS" FontSize="22" FontWeight="Black" Margin="6,6,0,0"/>
+              <TextBlock Text="CLIENT LAUNCHER" FontSize="10" FontWeight="Bold" Foreground="{StaticResource Muted}" Margin="6,0,0,24"/>
+              <TextBlock Text="МЕНЮ" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Muted}" Margin="6,0,0,8"/>
+              <RadioButton x:Name="NavPlay" Style="{StaticResource Nav}" GroupName="nav" Tag="Play" IsChecked="True" Content="▶   Играть" Checked="Nav_Checked"/>
+              <RadioButton Style="{StaticResource Nav}" GroupName="nav" Tag="Modules" Content="▦   Модули" Checked="Nav_Checked"/>
+              <RadioButton Style="{StaticResource Nav}" GroupName="nav" Tag="Mods" Content="⬇   Моды" Checked="Nav_Checked"/>
+              <RadioButton Style="{StaticResource Nav}" GroupName="nav" Tag="Settings" Content="⚙   Настройки и папки" Checked="Nav_Checked"/>
+            </StackPanel>
+          </DockPanel>
+        </Border>
+        <Grid Grid.Column="1" Margin="28,10,28,24">
+          <Grid x:Name="PagePlay">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <StackPanel Grid.Row="0" Margin="0,0,0,20">
+              <TextBlock Text="Играть" Style="{StaticResource H1}"/>
+              <TextBlock Text="Minecraft + Fabric + мод Untilits. Всё скачивается автоматически." Style="{StaticResource Sub}" Margin="0,4,0,0"/>
+            </StackPanel>
+            <StackPanel Grid.Row="1" Margin="0,0,0,12">
+              <TextBlock Text="ВЕРСИЯ" Style="{StaticResource Label}"/>
+              <WrapPanel x:Name="VersionPanel"/>
+            </StackPanel>
+            <Grid Grid.Row="2" Margin="0,4,0,8">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+              </Grid.ColumnDefinitions>
+              <Button x:Name="PlayBtn" Grid.Column="0" Style="{StaticResource Primary}" Content="ИГРАТЬ" Width="240" Height="54" FontSize="18" Click="Play_Click"/>
+              <StackPanel Grid.Column="1" Margin="20,0,0,0" VerticalAlignment="Center">
+                <TextBlock x:Name="StatusText" Text="Готов к запуску" FontSize="14" FontWeight="SemiBold"/>
+                <ProgressBar x:Name="Prog" Minimum="0" Maximum="1" Value="0" Height="6" Margin="0,8,0,0" Foreground="{StaticResource Accent}" Background="{StaticResource Line}" BorderThickness="0"/>
+              </StackPanel>
+            </Grid>
+            <TextBlock x:Name="PathsInfo" Grid.Row="3" Style="{StaticResource Sub}" Margin="0,4,0,12"/>
+            <Border Grid.Row="4" Background="{StaticResource Card}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" Padding="12">
+              <TextBox x:Name="LogBox" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"/>
+            </Border>
+          </Grid>
+          <Grid x:Name="PageModules" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Grid Grid.Row="0" Margin="0,0,0,14">
+              <StackPanel>
+                <TextBlock Text="Модули" Style="{StaticResource H1}"/>
+                <TextBlock x:Name="ModuleCount" Style="{StaticResource Sub}" Margin="0,4,0,0"/>
+              </StackPanel>
+              <TextBox x:Name="ModuleSearch" Style="{StaticResource Input}" Width="230" HorizontalAlignment="Right" VerticalAlignment="Top" TextChanged="ModuleSearch_Changed"/>
+            </Grid>
+            <WrapPanel Grid.Row="1">
+              <RadioButton Style="{StaticResource Chip}" GroupName="cat" Tag="Все" Content="Все" IsChecked="True" Checked="Cat_Checked"/>
+              <RadioButton Style="{StaticResource Chip}" GroupName="cat" Tag="HUD" Content="HUD" Checked="Cat_Checked"/>
+              <RadioButton Style="{StaticResource Chip}" GroupName="cat" Tag="Управление" Content="Управление" Checked="Cat_Checked"/>
+              <RadioButton Style="{StaticResource Chip}" GroupName="cat" Tag="Графика" Content="Графика" Checked="Cat_Checked"/>
+              <RadioButton Style="{StaticResource Chip}" GroupName="cat" Tag="Бой/предметы" Content="Бой / предметы" Checked="Cat_Checked"/>
+            </WrapPanel>
+            <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,12">
+              <Button Style="{StaticResource Ghost}" Content="Включить все" Click="AllOn_Click" Margin="0,0,8,0"/>
+              <Button Style="{StaticResource Ghost}" Content="Выключить все" Click="AllOff_Click" Margin="0,0,8,0"/>
+              <Button Style="{StaticResource Ghost}" Content="По умолчанию" Click="ModDefaults_Click"/>
+            </StackPanel>
+            <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+              <ItemsControl x:Name="ModuleList">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel/>
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Button Style="{StaticResource CardBtn}" Width="148" Height="122" Margin="0,0,12,12" Click="Module_Click">
+                      <Grid>
+                        <Grid.RowDefinitions>
+                          <RowDefinition Height="*"/>
+                          <RowDefinition Height="26"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                          <TextBlock Text="{Binding Icon}" FontSize="32" HorizontalAlignment="Center" Foreground="White"/>
+                          <TextBlock Text="{Binding Name}" FontSize="13" Margin="8,8,8,0" HorizontalAlignment="Center" Foreground="White" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                        <Border Grid.Row="1" CornerRadius="0,0,9,9" Background="{Binding StatusBrush}">
+                          <TextBlock Text="{Binding StatusText}" FontSize="11" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                      </Grid>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Grid>
+          <Grid x:Name="PageMods" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="1.4*"/>
+              <ColumnDefinition Width="20"/>
+              <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Row="0" Grid.ColumnSpan="3" Margin="0,0,0,16">
+              <TextBlock Text="Моды" Style="{StaticResource H1}"/>
+              <TextBlock Text="Поиск на Modrinth для выбранной версии и Fabric. Зависимости ставятся сами." Style="{StaticResource Sub}" Margin="0,4,0,0"/>
+            </StackPanel>
+            <Grid Grid.Row="1" Grid.Column="0">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+              </Grid.RowDefinitions>
+              <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="ModQuery" Grid.Column="0" Style="{StaticResource Input}" KeyDown="ModQuery_KeyDown"/>
+                <Button Grid.Column="1" Style="{StaticResource Primary}" Content="Найти" Margin="8,0,0,0" Padding="20,8" Click="ModSearch_Click"/>
+              </Grid>
+              <TextBlock x:Name="ModStatus" Grid.Row="1" Style="{StaticResource Sub}" Margin="0,10,0,10" Text="Введите название и нажмите «Найти»"/>
+              <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl x:Name="ModResults">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Border Background="{StaticResource Card}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,0,8,8">
+                        <Grid>
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                          </Grid.ColumnDefinitions>
+                          <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                            <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="14"/>
+                            <TextBlock Text="{Binding Description}" Style="{StaticResource Sub}" Margin="0,2,0,2" MaxHeight="34" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding Downloads, StringFormat={}{0:N0} загрузок}" Style="{StaticResource Sub}" FontSize="11"/>
+                          </StackPanel>
+                          <Button Grid.Column="1" Style="{StaticResource Ghost}" Content="Установить" VerticalAlignment="Center" Click="ModInstall_Click"/>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </Grid>
+            <Grid Grid.Row="1" Grid.Column="2">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+              </Grid.RowDefinitions>
+              <Grid Grid.Row="0" Margin="0,0,0,10">
+                <TextBlock x:Name="InstalledTitle" Text="Установленные" FontWeight="Bold" FontSize="14" VerticalAlignment="Center"/>
+                <Button Style="{StaticResource Ghost}" Content="Открыть папку" HorizontalAlignment="Right" Padding="12,6" Tag="mods" Click="OpenFolder_Click"/>
+              </Grid>
+              <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl x:Name="InstalledList">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Border Background="{StaticResource Card}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,0,8,8">
+                        <Grid>
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                          </Grid.ColumnDefinitions>
+                          <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                            <TextBlock Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding SizeText}" Style="{StaticResource Sub}" FontSize="11"/>
+                          </StackPanel>
+                          <Button Grid.Column="1" Style="{StaticResource Ghost}" Content="Удалить" Padding="10,5" VerticalAlignment="Center" Click="ModDelete_Click"/>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </Grid>
+          </Grid>
+          <Grid x:Name="PageSettings" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <StackPanel Grid.Row="0" Margin="0,0,0,16">
+              <TextBlock Text="Настройки и папки" Style="{StaticResource H1}"/>
+              <TextBlock Text="Выберите, куда скачивать игру и где лежат моды. Изменения сохраняются сразу." Style="{StaticResource Sub}" Margin="0,4,0,0"/>
+            </StackPanel>
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+              <StackPanel MaxWidth="660" HorizontalAlignment="Left" Margin="0,0,16,0">
+                <TextBlock Text="ПАПКА MINECRAFT" Style="{StaticResource Label}"/>
+                <Grid Margin="0,0,0,4">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBox x:Name="GameDirBox" Grid.Column="0" Style="{StaticResource Input}" LostFocus="Paths_LostFocus"/>
+                  <Button Grid.Column="1" Style="{StaticResource Ghost}" Content="Выбрать…" Margin="8,0,0,0" Click="PickGameDir_Click"/>
+                  <Button Grid.Column="2" Style="{StaticResource Ghost}" Content="Открыть" Margin="8,0,0,0" Tag="game" Click="OpenFolder_Click"/>
+                </Grid>
+                <TextBlock Text="Сюда скачиваются версии, библиотеки, ресурсы и Java. Можно выбрать обычную .minecraft." Style="{StaticResource Sub}" FontSize="11" Margin="0,0,0,18"/>
+                <TextBlock Text="ПАПКА МОДОВ" Style="{StaticResource Label}"/>
+                <Grid Margin="0,0,0,4">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBox x:Name="ModsDirBox" Grid.Column="0" Style="{StaticResource Input}" LostFocus="Paths_LostFocus"/>
+                  <Button Grid.Column="1" Style="{StaticResource Ghost}" Content="Выбрать…" Margin="8,0,0,0" Click="PickModsDir_Click"/>
+                  <Button Grid.Column="2" Style="{StaticResource Ghost}" Content="Сброс" Margin="8,0,0,0" Click="ResetModsDir_Click"/>
+                  <Button Grid.Column="3" Style="{StaticResource Ghost}" Content="Открыть" Margin="8,0,0,0" Tag="mods" Click="OpenFolder_Click"/>
+                </Grid>
+                <TextBlock x:Name="EffInfo" Style="{StaticResource Sub}" FontSize="11" Margin="0,0,0,24"/>
+                <TextBlock Text="НИК" Style="{StaticResource Label}"/>
+                <TextBox x:Name="NickBox" Style="{StaticResource Input}" MaxLength="16" Margin="0,0,0,18" LostFocus="Setting_Changed"/>
+                <TextBlock x:Name="RamLabel" Text="ПАМЯТЬ: 4 ГБ" Style="{StaticResource Label}"/>
+                <Slider x:Name="RamSlider" Minimum="1" Maximum="16" TickFrequency="1" IsSnapToTickEnabled="True" Value="4" Margin="0,0,0,18" ValueChanged="Ram_Changed"/>
+                <TextBlock Text="ДОПОЛНИТЕЛЬНЫЕ JVM-АРГУМЕНТЫ" Style="{StaticResource Label}"/>
+                <TextBox x:Name="ExtraJvmBox" Style="{StaticResource Input}" Margin="0,0,0,22" LostFocus="Setting_Changed"/>
+                <CheckBox x:Name="FullscreenChk" Style="{StaticResource Switch}" Content="Запускать в полноэкранном режиме" Click="Setting_Changed"/>
+                <CheckBox x:Name="CloseAfterChk" Style="{StaticResource Switch}" Content="Закрывать лаунчер после запуска игры" Click="Setting_Changed"/>
+                <CheckBox x:Name="UntilitsChk" Style="{StaticResource Switch}" Content="Устанавливать мод Untilits (только 1.21.11)" Click="Setting_Changed"/>
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
+        </Grid>
+      </Grid>
+    </Grid>
+  </Border>
+</Window>
