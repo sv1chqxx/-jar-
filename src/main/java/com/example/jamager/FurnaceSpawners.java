@@ -6,7 +6,9 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
-import net.minecraft.entity.mob.CreeperEntity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.registry.Registries;
+import net.minecraft.util.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -23,9 +25,6 @@ public final class FurnaceSpawners {
 	private static final Map<BlockEntity, Integer> FURNACES = new IdentityHashMap<>();
 	private static final Random RNG = new Random();
 
-	private static final int MIN_DELAY = 200, MAX_DELAY = 800; // тиков (как у ванильного спавнера)
-	private static final int PLAYER_RANGE = 16;
-	private static final int MAX_NEARBY = 6;
 
 	private FurnaceSpawners() {}
 
@@ -50,7 +49,8 @@ public final class FurnaceSpawners {
 				e.setValue(c);
 				continue;
 			}
-			e.setValue(MIN_DELAY + RNG.nextInt(MAX_DELAY - MIN_DELAY));
+			int min = Jamager.config.spawnDelay * 20;
+				e.setValue(min + RNG.nextInt(min + 1));
 			if (be.getWorld() instanceof ServerWorld w) {
 				BlockPos p = be.getPos();
 				if (w.getBlockState(p).isOf(Blocks.FURNACE)) trySpawn(w, p);
@@ -59,14 +59,18 @@ public final class FurnaceSpawners {
 	}
 
 	private static void trySpawn(ServerWorld w, BlockPos p) {
+		JamagerConfig c = Jamager.config;
+		if (c.mobs.isEmpty()) return;
 		if (w.getDifficulty() == Difficulty.PEACEFUL) return;
-		if (!w.isPlayerInRange(p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, PLAYER_RANGE)) return;
-		if (w.getEntitiesByClass(CreeperEntity.class, new Box(p).expand(8), c -> true).size() >= MAX_NEARBY) return;
+		if (!w.isPlayerInRange(p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, c.playerRange)) return;
+		EntityType<?> type = Registries.ENTITY_TYPE.get(Identifier.of(c.mobs.get(RNG.nextInt(c.mobs.size()))));
+		if (w.getEntitiesByClass(MobEntity.class, new Box(p).expand(c.spawnRadius + 4), m -> m.getType() == type).size() >= c.maxNearby) return;
 
-		for (int i = 0; i < 4; i++) {
-			BlockPos s = p.add(RNG.nextInt(9) - 4, RNG.nextInt(3) - 1, RNG.nextInt(9) - 4);
+		int r = c.spawnRadius;
+		for (int i = 0; i < 6; i++) {
+			BlockPos s = p.add(RNG.nextInt(2 * r + 1) - r, RNG.nextInt(3) - 1, RNG.nextInt(2 * r + 1) - r);
 			if (w.isAir(s) && w.isAir(s.up()) && w.getBlockState(s.down()).isSolidBlock(w, s.down())) {
-				EntityType.CREEPER.spawn(w, s, SpawnReason.SPAWNER);
+				type.spawn(w, s, SpawnReason.SPAWNER);
 				return;
 			}
 		}

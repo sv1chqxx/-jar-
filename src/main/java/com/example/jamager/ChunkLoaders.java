@@ -2,9 +2,7 @@ package com.example.jamager;
 
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.MinecraftServer;
@@ -22,11 +20,12 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
-/** Верстак и сундук держат свой чанк загруженным (force-load), пока мод включён. */
+/** Блоки «Прогрузчик» (3x3 чанка force-load) и «Дамагер»: регистрация позиций и синхронизация. */
 public final class ChunkLoaders {
 	public record Loader(String dim, long pos) {}
 
 	public static final Set<Loader> LOADERS = new HashSet<>();
+	public static final Set<Loader> DAMAGERS = new HashSet<>();
 	private static final List<Loader> PENDING = new ArrayList<>();
 	/** Радиус загрузки в чанках: 1 => 3x3 чанка вокруг блока. */
 	public static final int RADIUS = 1;
@@ -44,7 +43,7 @@ public final class ChunkLoaders {
 	}
 
 	static boolean isLoaderBlock(BlockState s) {
-		return s.isOf(Blocks.CRAFTING_TABLE) || s.isOf(Blocks.CHEST);
+		return s.isOf(ModBlocks.LOADER);
 	}
 
 	public static void init() {
@@ -52,7 +51,7 @@ public final class ChunkLoaders {
 		UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
 			if (world instanceof ServerWorld sw) {
 				ItemStack stack = player.getStackInHand(hand);
-				if (stack.isOf(Items.CRAFTING_TABLE) || stack.isOf(Items.CHEST)) {
+				if (stack.isOf(ModBlocks.LOADER_ITEM) || stack.isOf(ModBlocks.DAMAGER_ITEM)) {
 					String d = dim(sw);
 					PENDING.add(new Loader(d, hit.getBlockPos().asLong()));
 					PENDING.add(new Loader(d, hit.getBlockPos().offset(hit.getSide()).asLong()));
@@ -68,14 +67,14 @@ public final class ChunkLoaders {
 		for (Loader l : PENDING) {
 			ServerWorld w = world(s, l.dim());
 			if (w == null) continue;
-			if (isLoaderBlock(w.getBlockState(BlockPos.fromLong(l.pos()))) && LOADERS.add(l)) {
-				changed = true;
-			}
+			BlockState st = w.getBlockState(BlockPos.fromLong(l.pos()));
+			if (isLoaderBlock(st) && LOADERS.add(l)) changed = true;
+			if (st.isOf(ModBlocks.DAMAGER) && DAMAGERS.add(l)) changed = true;
 		}
 		PENDING.clear();
 		if (changed) {
 			Jamager.save(s);
-			if (Jamager.enabled) sync(s);
+			if (Jamager.config.enabled) sync(s);
 		}
 	}
 
@@ -99,6 +98,15 @@ public final class ChunkLoaders {
 			for (int dx = -RADIUS; dx <= RADIUS; dx++)
 				for (int dz = -RADIUS; dz <= RADIUS; dz++)
 					set.add(ChunkPos.toLong(cx + dx, cz + dz));
+		}
+		Iterator<Loader> di = DAMAGERS.iterator();
+		while (di.hasNext()) {
+			Loader d = di.next();
+			ServerWorld w = world(s, d.dim());
+			if (w != null && !w.getBlockState(BlockPos.fromLong(d.pos())).isOf(ModBlocks.DAMAGER)) {
+				di.remove();
+				changed = true;
+			}
 		}
 		// снимаем лишнее
 		for (Map.Entry<String, Set<Long>> e : OURS.entrySet()) {

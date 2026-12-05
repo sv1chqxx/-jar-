@@ -1,4 +1,20 @@
 {
+  "block.jamager.chunk_loader": "Chunk Loader",
+  "block.jamager.damager": "Damager",
   "key.jamager.toggle": "Toggle Jamager",
-  "key.category.jamager.main": "Jamager"
+  "key.jamager.menu": "Open Jamager menu",
+  "jamager.menu.title": "Jamager",
+  "jamager.menu.tab.mobs": "Mobs",
+  "jamager.menu.tab.params": "Settings",
+  "jamager.menu.enabled": "Mod enabled",
+  "jamager.menu.bot": "Jamager bot near player",
+  "jamager.menu.delay": "Spawn interval: %s s",
+  "jamager.menu.max": "Max mobs nearby: %s",
+  "jamager.menu.radius": "Spawn radius: %s",
+  "jamager.menu.range": "Player range: %s",
+  "jamager.menu.damage": "Damager damage: %s",
+  "jamager.preview": "Preview",
+  "jamager.preview.spawner": "Furnace spawner (every ~%s s)",
+  "jamager.preview.loader": "Chunk Loader: 3x3 chunks",
+  "jamager.preview.damager": "Damager: 3x3 blocks, %s dmg"
 }

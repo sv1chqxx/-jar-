@@ -30,8 +30,7 @@ public final class JamagerAI {
 	private static final Map<UUID, UUID> BOTS = new HashMap<>(); // игрок -> жамагер
 	/** Зона жамагера: 3x3 блока вокруг игрока (±1.5 от центра). */
 	private static final double RANGE = 1.5;
-	private static final float DAMAGE = 4.0f;
-	private static final boolean ATTACK_CREEPERS = false; // не убиваем криперов из печек
+		private static final boolean ATTACK_CREEPERS = false; // не убиваем криперов из печек
 
 	private JamagerAI() {}
 
@@ -76,7 +75,7 @@ public final class JamagerAI {
 				bot.setPitch(0);
 
 				bot.swingHand(Hand.MAIN_HAND);
-				target.damage(w, w.getDamageSources().playerAttack(p), DAMAGE);
+				target.damage(w, w.getDamageSources().playerAttack(p), (float) Jamager.config.damage);
 			}
 		}
 	}

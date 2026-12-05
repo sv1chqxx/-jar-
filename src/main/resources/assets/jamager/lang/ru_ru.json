@@ -1,0 +1,20 @@
+{
+  "block.jamager.chunk_loader": "Прогрузчик",
+  "block.jamager.damager": "Дамагер",
+  "key.jamager.toggle": "Вкл/выкл Jamager",
+  "key.jamager.menu": "Открыть меню Jamager",
+  "jamager.menu.title": "Jamager",
+  "jamager.menu.tab.mobs": "Мобы",
+  "jamager.menu.tab.params": "Параметры",
+  "jamager.menu.enabled": "Мод включён",
+  "jamager.menu.bot": "Жамагер-бот у игрока",
+  "jamager.menu.delay": "Интервал спавна: %s с",
+  "jamager.menu.max": "Макс. мобов рядом: %s",
+  "jamager.menu.radius": "Радиус спавна: %s",
+  "jamager.menu.range": "Дистанция игрока: %s",
+  "jamager.menu.damage": "Урон дамагера: %s",
+  "jamager.preview": "Предпросмотр",
+  "jamager.preview.spawner": "Печь-спавнер (раз в ~%s с)",
+  "jamager.preview.loader": "Прогрузчик: 3×3 чанка",
+  "jamager.preview.damager": "Дамагер: 3×3 блока, %s урона"
+}

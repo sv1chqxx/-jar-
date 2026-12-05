@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"redstone","pattern":["IEI","EDE","IEI"],"key":{"I":"minecraft:iron_ingot","E":"minecraft:ender_pearl","D":"minecraft:diamond"},"result":{"id":"jamager:chunk_loader","count":1}}
