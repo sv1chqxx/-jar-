@@ -5,6 +5,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -14,6 +15,8 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.item.ItemGroups;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.command.CommandManager;
+import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.WorldSavePath;
@@ -33,6 +36,7 @@ public class Jamager implements ModInitializer {
 	public void onInitialize() {
 		ModBlocks.init();
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.REDSTONE).register(e -> {
+			e.add(ModBlocks.SPAWNER_ITEM);
 			e.add(ModBlocks.LOADER_ITEM);
 			e.add(ModBlocks.DAMAGER_ITEM);
 		});
@@ -55,6 +59,7 @@ public class Jamager implements ModInitializer {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			int t = server.getTicks();
 			ChunkLoaders.collectPending(server);
+			if (t % 20 == 0) ChunkLoaders.refreshStates(server);
 			if (!config.enabled) return;
 			FurnaceSpawners.tick(server);
 			if (t % 40 == 0) ChunkLoaders.sync(server);
@@ -70,6 +75,21 @@ public class Jamager implements ModInitializer {
 				world.getServer().execute(entity::discard);
 			}
 		});
+
+		CommandRegistrationCallback.EVENT.register((d, reg, env) -> d.register(
+				CommandManager.literal("jamager").then(CommandManager.literal("status").executes(ctx -> {
+					ServerCommandSource src = ctx.getSource();
+					String msg = "Jamager: " + (config.enabled ? "ВКЛ" : "ВЫКЛ")
+							+ " | мобы: " + config.mobs
+							+ " | печей: " + FurnaceSpawners.furnaceCount()
+							+ ", спавнер-блоков: " + ChunkLoaders.SPAWNERS.size()
+							+ ", прогрузчиков: " + ChunkLoaders.LOADERS.size()
+							+ ", дамагеров: " + ChunkLoaders.DAMAGERS.size()
+							+ ", чанков force: " + ChunkLoaders.forcedCount()
+							+ " | последний спавн: " + FurnaceSpawners.lastReason;
+					src.sendFeedback(() -> Text.literal(msg), false);
+					return 1;
+				}))));
 
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
 				ServerPlayNetworking.send(handler.getPlayer(), new ConfigPayload(config.toJson())));
@@ -87,6 +107,7 @@ public class Jamager implements ModInitializer {
 	public static void applyConfig(MinecraftServer server, JamagerConfig c) {
 		boolean was = config.enabled;
 		config = c;
+		ChunkLoaders.refreshStates(server);
 		if (c.enabled) {
 			ChunkLoaders.sync(server);
 			if (!c.playerBot) JamagerAI.clear(server);
@@ -110,6 +131,7 @@ public class Jamager implements ModInitializer {
 		o.add("config", GSON.toJsonTree(config));
 		o.add("loaders", encode(ChunkLoaders.LOADERS));
 		o.add("damagers", encode(ChunkLoaders.DAMAGERS));
+		o.add("spawners", encode(ChunkLoaders.SPAWNERS));
 		try {
 			Files.writeString(file(server), GSON.toJson(o));
 		} catch (IOException e) {
@@ -133,6 +155,10 @@ public class Jamager implements ModInitializer {
 	}
 
 	private static void load(MinecraftServer server) {
+		config = new JamagerConfig();
+		ChunkLoaders.LOADERS.clear();
+		ChunkLoaders.DAMAGERS.clear();
+		ChunkLoaders.SPAWNERS.clear();
 		Path f = file(server);
 		if (!Files.exists(f)) return;
 		try {
@@ -145,6 +171,7 @@ public class Jamager implements ModInitializer {
 			}
 			decode(o, "loaders", ChunkLoaders.LOADERS);
 			decode(o, "damagers", ChunkLoaders.DAMAGERS);
+			decode(o, "spawners", ChunkLoaders.SPAWNERS);
 		} catch (Exception e) {
 			System.err.println("[Jamager] load failed: " + e);
 		}

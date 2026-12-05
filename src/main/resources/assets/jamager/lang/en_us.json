@@ -3,7 +3,7 @@
   "block.jamager.damager": "Damager",
   "key.jamager.toggle": "Toggle Jamager",
   "key.jamager.menu": "Open Jamager menu",
-  "jamager.menu.title": "Jamager",
+  "jamager.menu.title": "J A M A G E R",
   "jamager.menu.tab.mobs": "Mobs",
   "jamager.menu.tab.params": "Settings",
   "jamager.menu.enabled": "Mod enabled",
@@ -14,7 +14,13 @@
   "jamager.menu.range": "Player range: %s",
   "jamager.menu.damage": "Damager damage: %s",
   "jamager.preview": "Preview",
-  "jamager.preview.spawner": "Furnace spawner (every ~%s s)",
+  "jamager.preview.spawner": "Spawner (every ~%s s)",
   "jamager.preview.loader": "Chunk Loader: 3x3 chunks",
-  "jamager.preview.damager": "Damager: 3x3 blocks, %s dmg"
+  "jamager.preview.damager": "Damager: 3x3 blocks, %s dmg",
+  "block.jamager.mob_spawner": "Mob Spawner",
+  "jamager.menu.selected": "Mobs selected: %s",
+  "jamager.preview.on": "ON",
+  "jamager.preview.off": "OFF",
+  "jamager.menu.hint.mobs": "Who appears from the spawners",
+  "jamager.menu.hint.params": "Fine-tune spawning and damage"
 }

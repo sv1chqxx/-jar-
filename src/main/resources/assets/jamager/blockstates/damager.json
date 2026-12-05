@@ -1,1 +1,1 @@
-{"variants":{"":{"model":"jamager:block/damager"}}}
+{"variants": {"active=true": {"model": "jamager:block/damager_on"}, "active=false": {"model": "jamager:block/damager_off"}}}

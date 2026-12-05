@@ -1,0 +1,1 @@
+{"parent": "minecraft:block/cube", "textures": {"up": "jamager:block/chest_top", "down": "jamager:block/chest_top", "north": "jamager:block/chest_front", "south": "jamager:block/chest_side", "east": "jamager:block/chest_side", "west": "jamager:block/chest_side", "particle": "jamager:block/chest_side"}}

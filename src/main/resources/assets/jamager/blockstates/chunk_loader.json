@@ -1,1 +1,1 @@
-{"variants":{"":{"model":"jamager:block/chunk_loader"}}}
+{"variants": {"active=true": {"model": "jamager:block/chunk_loader_on"}, "active=false": {"model": "jamager:block/chunk_loader_off"}}}

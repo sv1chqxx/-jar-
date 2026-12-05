@@ -3,7 +3,7 @@
   "block.jamager.damager": "Дамагер",
   "key.jamager.toggle": "Вкл/выкл Jamager",
   "key.jamager.menu": "Открыть меню Jamager",
-  "jamager.menu.title": "Jamager",
+  "jamager.menu.title": "J A M A G E R",
   "jamager.menu.tab.mobs": "Мобы",
   "jamager.menu.tab.params": "Параметры",
   "jamager.menu.enabled": "Мод включён",
@@ -14,7 +14,13 @@
   "jamager.menu.range": "Дистанция игрока: %s",
   "jamager.menu.damage": "Урон дамагера: %s",
   "jamager.preview": "Предпросмотр",
-  "jamager.preview.spawner": "Печь-спавнер (раз в ~%s с)",
+  "jamager.preview.spawner": "Спавнер (раз в ~%s с)",
   "jamager.preview.loader": "Прогрузчик: 3×3 чанка",
-  "jamager.preview.damager": "Дамагер: 3×3 блока, %s урона"
+  "jamager.preview.damager": "Дамагер: 3×3 блока, %s урона",
+  "block.jamager.mob_spawner": "Спавнер мобов",
+  "jamager.menu.selected": "Выбрано мобов: %s",
+  "jamager.preview.on": "ВКЛ",
+  "jamager.preview.off": "ВЫКЛ",
+  "jamager.menu.hint.mobs": "Кто будет появляться из спавнеров",
+  "jamager.menu.hint.params": "Тонкая настройка спавна и урона"
 }

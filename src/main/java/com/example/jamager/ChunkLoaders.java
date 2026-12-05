@@ -1,8 +1,11 @@
 package com.example.jamager;
 
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.MinecraftServer;
@@ -15,17 +18,21 @@ import net.minecraft.util.math.ChunkPos;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Map;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
-/** Блоки «Прогрузчик» (3x3 чанка force-load) и «Дамагер»: регистрация позиций и синхронизация. */
+/**
+ * Учёт блоков мода: прогрузчики (3x3 чанка force-load; это и «Прогрузчик», и обычные сундук/верстак),
+ * дамагеры и блоки-спавнеры.
+ */
 public final class ChunkLoaders {
 	public record Loader(String dim, long pos) {}
 
 	public static final Set<Loader> LOADERS = new HashSet<>();
 	public static final Set<Loader> DAMAGERS = new HashSet<>();
+	public static final Set<Loader> SPAWNERS = new HashSet<>();
 	private static final List<Loader> PENDING = new ArrayList<>();
 	/** Радиус загрузки в чанках: 1 => 3x3 чанка вокруг блока. */
 	public static final int RADIUS = 1;
@@ -43,19 +50,27 @@ public final class ChunkLoaders {
 	}
 
 	static boolean isLoaderBlock(BlockState s) {
-		return s.isOf(ModBlocks.LOADER);
+		return s.isOf(ModBlocks.LOADER) || s.isOf(Blocks.CRAFTING_TABLE) || s.isOf(Blocks.CHEST);
+	}
+
+	private static boolean isTrackedItem(ItemStack st) {
+		return st.isOf(ModBlocks.LOADER_ITEM) || st.isOf(ModBlocks.DAMAGER_ITEM) || st.isOf(ModBlocks.SPAWNER_ITEM)
+				|| st.isOf(Items.CRAFTING_TABLE) || st.isOf(Items.CHEST);
+	}
+
+	public static int forcedCount() {
+		int n = 0;
+		for (Set<Long> s : OURS.values()) n += s.size();
+		return n;
 	}
 
 	public static void init() {
 		// Запоминаем кандидатов на позицию установленного блока, проверяем в конце тика.
 		UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
-			if (world instanceof ServerWorld sw) {
-				ItemStack stack = player.getStackInHand(hand);
-				if (stack.isOf(ModBlocks.LOADER_ITEM) || stack.isOf(ModBlocks.DAMAGER_ITEM)) {
-					String d = dim(sw);
-					PENDING.add(new Loader(d, hit.getBlockPos().asLong()));
-					PENDING.add(new Loader(d, hit.getBlockPos().offset(hit.getSide()).asLong()));
-				}
+			if (world instanceof ServerWorld sw && isTrackedItem(player.getStackInHand(hand))) {
+				String d = dim(sw);
+				PENDING.add(new Loader(d, hit.getBlockPos().asLong()));
+				PENDING.add(new Loader(d, hit.getBlockPos().offset(hit.getSide()).asLong()));
 			}
 			return ActionResult.PASS;
 		});
@@ -70,11 +85,34 @@ public final class ChunkLoaders {
 			BlockState st = w.getBlockState(BlockPos.fromLong(l.pos()));
 			if (isLoaderBlock(st) && LOADERS.add(l)) changed = true;
 			if (st.isOf(ModBlocks.DAMAGER) && DAMAGERS.add(l)) changed = true;
+			if (st.isOf(ModBlocks.SPAWNER) && SPAWNERS.add(l)) changed = true;
 		}
 		PENDING.clear();
 		if (changed) {
 			Jamager.save(s);
 			if (Jamager.config.enabled) sync(s);
+			refreshStates(s);
+		}
+	}
+
+	/** Приводит облик блоков мода (active=true/false) к состоянию мода и чистит сломанные записи. */
+	public static void refreshStates(MinecraftServer s) {
+		boolean on = Jamager.config.enabled;
+		for (Set<Loader> set : List.of(SPAWNERS, LOADERS, DAMAGERS)) {
+			Iterator<Loader> it = set.iterator();
+			while (it.hasNext()) {
+				Loader l = it.next();
+				ServerWorld w = world(s, l.dim());
+				if (w == null) continue;
+				BlockPos p = BlockPos.fromLong(l.pos());
+				if (!w.getChunkManager().isChunkLoaded(p.getX() >> 4, p.getZ() >> 4)) continue;
+				BlockState st = w.getBlockState(p);
+				if (st.getBlock() instanceof ToggleBlock) {
+					if (st.get(ToggleBlock.ACTIVE) != on) w.setBlockState(p, st.with(ToggleBlock.ACTIVE, on), Block.NOTIFY_ALL);
+				} else if (set != LOADERS || !isLoaderBlock(st)) {
+					it.remove();
+				}
+			}
 		}
 	}
 
@@ -98,15 +136,6 @@ public final class ChunkLoaders {
 			for (int dx = -RADIUS; dx <= RADIUS; dx++)
 				for (int dz = -RADIUS; dz <= RADIUS; dz++)
 					set.add(ChunkPos.toLong(cx + dx, cz + dz));
-		}
-		Iterator<Loader> di = DAMAGERS.iterator();
-		while (di.hasNext()) {
-			Loader d = di.next();
-			ServerWorld w = world(s, d.dim());
-			if (w != null && !w.getBlockState(BlockPos.fromLong(d.pos())).isOf(ModBlocks.DAMAGER)) {
-				di.remove();
-				changed = true;
-			}
 		}
 		// снимаем лишнее
 		for (Map.Entry<String, Set<Long>> e : OURS.entrySet()) {
